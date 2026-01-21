@@ -1,6 +1,10 @@
 import "./globals.css";
 import {ThemeProvider} from "@/components/theme-provider"
 import Header from "@/components/header"
+import {ConvexClientProvider} from "./ConvexClientProvider"
+import { ClerkProvider } from "@clerk/nextjs"
+import { dark } from "@clerk/themes"
+import { Toaster } from "@/components/ui/sonner"
 
 
 export const metadata = {
@@ -10,12 +14,18 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
+    <ClerkProvider
+    appearance = {{
+      theme:dark,
+    }}
+    >
     <html lang="en" suppressHydrationWarning>
       <body
         className={`bg-linear-to-br from-gray-950 via-zinc-900 to-stone-900 text-white`}
       >
 
         {/* header */}
+        <ConvexClientProvider>
         <Header/>
         <ThemeProvider
             attribute="class"
@@ -23,12 +33,14 @@ export default function RootLayout({ children }) {
             enableSystem
             disableTransitionOnChange
           >
+        
+          
 
         <main className = {'relative  container mx-auto pt-40 md:pt-32'}>
 
             <div className = {'aboslute pointer-events-none inset-0 -z-10 overflow-hidden'}>
-              <div className = {'absolute top-0 left-1/4 w-96 h-96 bg-pink-600/20 rounded-full blur-3xl'}/>
-              <div className = {'absolute bottom-0 right-1/4 w-96 h-96 bg-orange-600/20 rounded-full blur-3xl'}/>
+              <div className = {'absolute top-0 left-1/4 w-96 h-96 bg-green-600/20 rounded-full blur-3xl'}/>
+              <div className = {'absolute bottom-0 right-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl'}/>
             </div>
 
             <div className={'z-10 relative min-h-[70vh]'}>{children}</div>
@@ -40,14 +52,18 @@ export default function RootLayout({ children }) {
                 made by MH 😁 
               </div>
             </footer>
-
+        <Toaster richColors/>
         </main>
+         
+        
         </ThemeProvider>
+        </ConvexClientProvider>
         
 
         
 
       </body>
     </html>
+    </ClerkProvider>
   );
 }
