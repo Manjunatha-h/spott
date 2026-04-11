@@ -1,62 +1,62 @@
-import {useState,useEffect} from "react";
-import {useQuery} from "convex/react"
-import {toast} from "sonner";
+import { useState, useEffect } from "react";
+import { useQuery } from "convex/react"
+import { toast } from "sonner";
 import { useMutation } from "convex/react";
 
-export const useConvexQuery = (query,...args)=>{
-    const result = useQuery(query,...args);
+export const useConvexQuery = (query, ...args) => {
+    const result = useQuery(query, ...args);
 
-    const [data,setData] = useState(undefined);
-    const [isLoading,setIsLoading] = useState(false);
-    const [error,setError] = useState(null);
+    const [data, setData] = useState(undefined);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
 
-    useEffect(()=>{
-        if(result===undefined){
+    useEffect(() => {
+        if (result === undefined) {
             setIsLoading(true);
-        }else{
-            try{
+        } else {
+            try {
                 setData(result);
                 setError(null);
-            }catch(err){
+            } catch (err) {
                 setError(err);
                 toast.error(err.message);
-            }finally{
+            } finally {
                 setIsLoading(false);
             }
         }
-    },[result]);
+    }, [result]);
 
-    return{
+    return {
         data,
         isLoading,
         error,
     };
 };
 
-export const useConvexMutation= (mutation)=>{
+export const useConvexMutation = (mutation) => {
     const mutationFn = useMutation(mutation);
 
-    const [data,setData] = useState(undefined);
-    const [isLoading,setIsLoading] = useState(false);
-    const [error,setError] = useState(null);
+    const [data, setData] = useState(undefined);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState(null);
 
-    const mutate = async(...args)=>{
+    const mutate = async (...args) => {
         setIsLoading(true);
         setError(null);
 
-        try{
+        try {
             const response = await mutationFn(...args);
             setData(response);
             return response;
-        }catch(err){
+        } catch (err) {
             setError(err);
             toast.error(err.message);
-        }finally{
+        } finally {
             setIsLoading(false);
         }
     }
 
-    return{
+    return {
         mutate,
         data,
         isLoading,

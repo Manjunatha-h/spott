@@ -29,7 +29,7 @@ export const createEvent = mutation({
       const user = await ctx.runQuery(internal.users.getCurrentuser);
 
       if (!user) return null;
-  
+
       const themeColor = args.themeColor;
 
       // Generate slug from title
@@ -70,8 +70,6 @@ export const getEventBySlug = query({
       .query("events")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .unique();
-
-      console.log("Queried event:", event);
 
     return event;
   },
@@ -126,7 +124,7 @@ export const deleteEvent = mutation({
       await ctx.db.patch(user._id, {
         freeEventsCreated: user.freeEventsCreated - 1,
       });
-  }
+    }
 
     return { success: true };
   },

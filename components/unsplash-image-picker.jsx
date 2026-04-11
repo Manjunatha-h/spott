@@ -26,7 +26,6 @@ export default function UnsplashImagePicker({ isOpen, onClose, onSelect }) {
       const data = await response.json();
       setImages(data.results || []);
     } catch (error) {
-      console.error("Error fetching images:", error);
     } finally {
       setLoading(false);
     }

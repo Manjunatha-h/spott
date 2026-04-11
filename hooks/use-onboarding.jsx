@@ -11,11 +11,10 @@ const ATTENDEE_PAGES = ["/explore", "/events", "/my-tickets", "/profile"];
 export function useOnboarding() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const pathname = usePathname();
-  console.log("called useOnboarding -> " + pathname);  
   const router = useRouter();
 
 
-  const {data:currentUser,isLoading} = useConvexQuery(api.users.getCurrentuser);
+  const { data: currentUser, isLoading } = useConvexQuery(api.users.getCurrentuser);
 
   useEffect(() => {
     if (isLoading || !currentUser) return;

@@ -178,7 +178,7 @@ Inside queries and mutations, `ctx.runQuery` and `ctx.runMutation` have overhead
 // Bad: unnecessary overhead from ctx.runQuery inside a mutation
 export const createProject = mutation({
   handler: async (ctx, args) => {
-    const user = await ctx.runQuery(api.users.getCurrentUser);
+    const user = await ctx.runQuery(api.users.getCurrentuser);
     await ctx.db.insert("projects", { ...args, ownerId: user._id });
   },
 });
@@ -188,7 +188,7 @@ export const createProject = mutation({
 // Good: plain helper function, no extra overhead
 export const createProject = mutation({
   handler: async (ctx, args) => {
-    const user = await getCurrentUser(ctx);
+    const user = await getCurrentuser(ctx);
     await ctx.db.insert("projects", { ...args, ownerId: user._id });
   },
 });

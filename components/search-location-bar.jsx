@@ -97,7 +97,6 @@ export default function SearchLocationBar() {
       const slug = createLocationSlug(city, state);
       router.push(`/explore/${slug}`);
     } catch (error) {
-      console.error("Failed to update location:", error);
     }
   };
 

@@ -90,7 +90,6 @@ export default function OnboardingModal({ isOpen, onClose, onComplete }) {
       onComplete();
     } catch (error) {
       toast.error("Failed to complete onboarding");
-      console.error(error);
     }
   };
 
@@ -132,11 +131,10 @@ export default function OnboardingModal({ isOpen, onClose, onComplete }) {
                   <button
                     key={category.id}
                     onClick={() => toggleInterest(category.id)}
-                    className={`p-4 rounded-lg border-2 transition-all hover:scale-105 ${
-                      selectedInterests.includes(category.id)
+                    className={`p-4 rounded-lg border-2 transition-all hover:scale-105 ${selectedInterests.includes(category.id)
                         ? "border-green-600 bg-purple-600/10 shadow-lg shadow-purple-500/20"
                         : "border-border hover:border-purple-300"
-                    }`}
+                      }`}
                   >
                     <div className="text-2xl mb-2">{category.icon}</div>
                     <div className="text-sm font-medium">{category.label}</div>

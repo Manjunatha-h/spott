@@ -17,6 +17,10 @@ export const registerForEvent = mutation({
   handler: async (ctx, args) => {
     const user = await ctx.runQuery(internal.users.getCurrentuser);
 
+    if (!user) {
+      throw new Error("User not found");
+    }
+
     const event = await ctx.db.get(args.eventId);
     if (!event) {
       throw new Error("Event not found");
@@ -27,7 +31,7 @@ export const registerForEvent = mutation({
       throw new Error("Event is full");
     }
 
-    // Check if user already registered
+    // Check if user already has a registration record for this event
     const existingRegistration = await ctx.db
       .query("registrations")
       .withIndex("by_event_user", (q) =>
@@ -36,12 +40,32 @@ export const registerForEvent = mutation({
       .unique();
 
     if (existingRegistration) {
-      throw new Error("You are already registered for this event");
+      if (existingRegistration.status === "confirmed") {
+        throw new Error("You are already registered for this event");
+      }
+
+      // Re-activate cancelled registration
+      const qrCode = generateQRCode();
+      await ctx.db.patch(existingRegistration._id, {
+        attendeeName: args.attendeeName,
+        attendeeEmail: args.attendeeEmail,
+        qrCode,
+        checkedIn: false,
+        checkedInAt: undefined,
+        status: "confirmed",
+        registeredAt: Date.now(),
+      });
+
+      await ctx.db.patch(args.eventId, {
+        registrationCount: event.registrationCount + 1,
+      });
+
+      return existingRegistration._id;
     }
 
     // Create registration
     const qrCode = generateQRCode();
-    
+
     const registrationId = await ctx.db.insert("registrations", {
       eventId: args.eventId,
       userId: user._id,
@@ -77,7 +101,7 @@ export const checkRegistration = query({
       )
       .unique();
 
-    return registration;
+    return registration?.status === "confirmed" ? registration : null;
   },
 });
 

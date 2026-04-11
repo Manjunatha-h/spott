@@ -705,7 +705,6 @@ export const run = internalMutation({
       createdEvents.push(eventData.title);
     }
 
-    console.log(`✅ Successfully seeded ${createdEvents.length} events!`);
     return {
       success: true,
       count: createdEvents.length,
@@ -734,7 +733,6 @@ export const clear = internalMutation({
       count++;
     }
 
-    console.log(`🗑️ Cleared ${count} events`);
     return { success: true, deleted: count };
   },
 });

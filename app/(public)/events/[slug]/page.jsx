@@ -42,8 +42,6 @@ function darkenColor(color, amount) {
 
 export default function EventDetailPage() {
 
-  console.log("Rendering EventDetailPage with slug:", useParams().slug);
-
   const params = useParams();
   const router = useRouter();
   const { user } = useUser();
@@ -54,12 +52,13 @@ export default function EventDetailPage() {
     slug: params.slug,
   });
 
-  console.log("Event data from query:", event);
   // Check if user is already registered
   const { data: registration } = useConvexQuery(
     api.registration.checkRegistration,
     event?._id ? { eventId: event._id } : "skip"
   );
+
+  const hasActiveRegistration = registration?.status === "confirmed";
 
   const handleShare = async () => {
     const url = window.location.href;
@@ -77,7 +76,7 @@ export default function EventDetailPage() {
       // Fallback: copy to clipboard
       toast.success("Link copied to clipboard!");
       navigator.clipboard.writeText(url);
-      
+
     }
   };
 
@@ -300,7 +299,7 @@ export default function EventDetailPage() {
                 <Separator />
 
                 {/* Registration Button */}
-                {registration ? (
+                {hasActiveRegistration ? (
                   <div className="space-y-3">
                     <div className="flex items-center gap-2 text-green-600 bg-green-50 p-3 rounded-lg">
                       <CheckCircle className="w-5 h-5" />

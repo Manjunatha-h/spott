@@ -44,7 +44,6 @@ export default function AIEventCreator({ onEventGenerated }) {
       setPrompt("");
     } catch (error) {
       toast.error("Failed to generate event. Please try again.");
-      console.error(error);
     } finally {
       setLoading(false);
     }

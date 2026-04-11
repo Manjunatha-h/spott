@@ -16,17 +16,17 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 
 export async function POST(req) {
-    try{
-        const {prompt} = await req.json();
+    try {
+        const { prompt } = await req.json();
 
-        if(!prompt){
+        if (!prompt) {
             return NextResponse.json(
-                {error:"Prompt required"},
-                {status:400}
+                { error: "Prompt required" },
+                { status: 400 }
             );
         }
 
-        const model = genAI.getGenerativeModel({model: "gemini-3-flash-preview"});
+        const model = genAI.getGenerativeModel({ model: "gemini-3-flash-preview" });
 
         const systemPromot = `You are an event planning assistant. Generate event details based on the user's description.
 
@@ -59,22 +59,18 @@ export async function POST(req) {
         let cleanedText = text.trim();
 
         if (cleanedText.startsWith("```json")) {
-        cleanedText = cleanedText
-            .replace(/```json\n?/g, "")
-            .replace(/```\n?/g, "");
+            cleanedText = cleanedText
+                .replace(/```json\n?/g, "")
+                .replace(/```\n?/g, "");
         } else if (cleanedText.startsWith("```")) {
-        cleanedText = cleanedText.replace(/```\n?/g, "");
+            cleanedText = cleanedText.replace(/```\n?/g, "");
         }
-
-        console.log(cleanedText);
 
         const eventData = JSON.parse(cleanedText);
 
         return NextResponse.json(eventData);
     }
-    catch(error){
-        console.error("Error generating event:", error);
-
+    catch (error) {
         return NextResponse.json(
             { error: "Failed to generate event" + error.message },
             { status: 500 }
