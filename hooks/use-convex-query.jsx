@@ -1,11 +1,13 @@
 import {useState,useEffect} from "react";
 import {useQuery} from "convex/react"
 import {toast} from "sonner";
-export const useConvexQuery= (query,...args)=>{
+import { useMutation } from "convex/react";
+
+export const useConvexQuery = (query,...args)=>{
     const result = useQuery(query,...args);
 
     const [data,setData] = useState(undefined);
-    const [isLoading,setIsLoading] = useState(true);
+    const [isLoading,setIsLoading] = useState(false);
     const [error,setError] = useState(null);
 
     useEffect(()=>{
@@ -17,7 +19,7 @@ export const useConvexQuery= (query,...args)=>{
                 setError(null);
             }catch(err){
                 setError(err);
-                toast.error(arr.message);
+                toast.error(err.message);
             }finally{
                 setIsLoading(false);
             }
@@ -32,10 +34,10 @@ export const useConvexQuery= (query,...args)=>{
 };
 
 export const useConvexMutation= (mutation)=>{
-    const mutationFn = useQuery(mutation);
+    const mutationFn = useMutation(mutation);
 
     const [data,setData] = useState(undefined);
-    const [isLoading,setIsLoading] = useState(true);
+    const [isLoading,setIsLoading] = useState(false);
     const [error,setError] = useState(null);
 
     const mutate = async(...args)=>{
@@ -43,7 +45,7 @@ export const useConvexMutation= (mutation)=>{
         setError(null);
 
         try{
-            const response = await mutation(...args);
+            const response = await mutationFn(...args);
             setData(response);
             return response;
         }catch(err){

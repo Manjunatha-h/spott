@@ -3,6 +3,15 @@ import { useConvexAuth } from "convex/react";
 import { useEffect, useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../convex/_generated/api";
+
+//1. Hook is mounted somewhere in your app
+// 2. Initially → isAuthenticated = false
+// 3. User logs in via Clerk
+// 4. isAuthenticated becomes true
+// 5. useEffect triggers automatically
+// 6. storeUser() is called
+// 7. User saved in Convex DB
+// 8. userId set in state
  
 export function useStoreUser() {
   const { isLoading, isAuthenticated } = useConvexAuth();

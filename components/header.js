@@ -1,22 +1,34 @@
 "use client";
+
 import React,{useState}from 'react'
 import Image from "next/image"
 import Link from "next/link"
 import { Building, Crown, Plus, Sparkles, Ticket } from "lucide-react";
 
 import {SignInButton} from "@clerk/nextjs"
-import {UserButton} from "@clerk/nextjs"
+import {UserButton,useAuth} from "@clerk/nextjs"
 import {Unauthenticated,Authenticated} from "convex/react"
 import {BarLoader} from "react-spinners"
 import {useStoreUser} from "@/hooks/use-store-user"
+import {useOnboarding} from "@/hooks/use-onboarding"
+import OnboardingModal from "./onboarding-modal";
+import  SearchLocationBar from "./search-location-bar"
+import { Badge } from "./ui/badge";
+import UpgradeModal from "./upgrade-modal";
+
 
 import { Button } from '@/components/ui/button';
 
 const Header = () => {
 
   const {isLoading}=useStoreUser();
-  const [showUpgradeModal,setShowUpgradeModal] =useState();
+  const [showUpgradeModal,setShowUpgradeModal] =useState(false);
+  const {showOnboarding,handleOnboardingComplete,handleOnboardingSkip} = useOnboarding();
 
+  const { has } = useAuth();
+  
+  const hasPro = has?.({plan:"pro"});
+ 
   return (
     <>
     <nav className = {"fixed top-0 left-0 right-0 bg-background/80 backdrop-blur-xl z-20 border-b"}>
@@ -32,15 +44,28 @@ const Header = () => {
       </Image>
       </Link>
 
+      {hasPro && (
+        <Badge className = {"bg-linear-to-r from-pink-500 to to-orange-500 gap-1 text-white ml-3"}>
+          <Crown className = {"w-3 h-3"}/>
+            Pro   
+        </Badge>
+      )}
+
+      <div className = "hidden md:flex flex-1 justify-center">
+              <SearchLocationBar/>
+      </div>
+      
+
       <div className={"flex items-center"}>
-        <Button className = "cursor-pointer" variant = {"ghost"} size ="sm" onClick ={setShowUpgradeModal}>
+        {!hasPro && 
+        <Button className = "cursor-pointer" variant = {"ghost"} size ="sm" onClick ={() => setShowUpgradeModal(true)}>
           Pricing
-        </Button>
+        </Button>}
 
         <Button variant = {"ghost"} size ="sm" asChild className={"mr-2"}>
-          <Link href="explore">Explore</Link>
+          <Link href="/explore">Explore</Link>
         </Button>
-
+        
           <Authenticated>
               <Button size="sm" asChild className="flex gap-2 mr-4">
                 <Link href = "/create-event">
@@ -73,18 +98,38 @@ const Header = () => {
               </SignInButton>
           </Unauthenticated> 
       </div>
+      
 
       {/* search bar nd location for dekstop */}
-      {/* right action */}
-      </div>
-      {/* search nd location bar for mobile  */}
+      
 
+      {/* right action */}
+      
+      </div>
+
+      <div className = "md:hidden border-t py-3 px-3">
+        <SearchLocationBar/>
+      </div>
+
+      {/* search nd location bar for mobile  */}
       { isLoading && (
         <div className = "absolute bottom-0 left-0 w-full">
           <BarLoader width={"100%"} color = "gray"></BarLoader>
         </div>)}
     </nav>
     {/* models */}
+    <OnboardingModal 
+      isOpen = {showOnboarding}
+      onClose = {handleOnboardingSkip}
+      onComplete = {handleOnboardingComplete}
+    />
+
+    <UpgradeModal
+      isOpen = {showUpgradeModal}
+      onClose = {() => setShowUpgradeModal(false)}
+      trigger = "header"
+    />
+    
     </>
   );
 }

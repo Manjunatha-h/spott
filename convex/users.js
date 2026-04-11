@@ -1,4 +1,8 @@
-import { mutation,query } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+
+import { internal } from "./_generated/api";
+
 
 export const store = mutation({
   args: {},
@@ -30,35 +34,59 @@ export const store = mutation({
     return await ctx.db.insert("users", {
       name: identity.name ?? "Anonymous",
       tokenIdentifier: identity.tokenIdentifier,
-      email : identity.email??"",
-      imageUrl:identity.pictureUrl,
-      hasCompletedOnboarding:false,
-      freeEventsCreated:0,
-      createdAt : Date.now(),
-      updatedAt : Date.now(),
-
+      email: identity.email ?? "",
+      imageUrl: identity.pictureUrl,
+      hasCompletedOnboarding: false,
+      freeEventsCreated: 0,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
     });
   },
 });
 
 export const getCurrentuser = query({
-    handler:async(ctx)=>{
-        const identity = await ctx.auth.getUserIdentity();
-        if(!identity){
-            return null;
-        }
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      return null;
+    }
 
-        const user = await ctx.db
-            .query("users")
-            .withIndex("by_token",(q)=>
-                q.eq("tokenIdentifier",identity.tokenIdentifier)
-            )
-            .unique();
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_token", (q) =>
+        q.eq("tokenIdentifier", identity.tokenIdentifier)
+      )
+      .unique();
 
-            if(!user){
-                throw new Error("User not found");
-            }
+    if (!user) {
+      throw new Error("User not found");
+    }
 
-            return user;
-    },
+    return user;
+  },
 })
+
+export const completeOnboarding = mutation({
+  args: {
+    location: v.object({
+      city: v.string(),
+      state: v.optional(v.string()),
+      country: v.string()
+    }),
+    interests: v.array(v.string()), //min 3 categories
+  },
+  handler: async (ctx, args) => {
+
+    const user = await ctx.runQuery(internal.users.getCurrentuser); 
+
+    await ctx.db.patch(user._id, {
+      location: args.location,
+      interests: args.interests,
+      hasCompletedOnboarding: true,
+      updatedAt: Date.now(),
+    });
+
+    return user._id;
+  },
+
+});

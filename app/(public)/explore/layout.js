@@ -25,9 +25,9 @@ const ExploreLayout = ({children}) => {
                     }
                     className="gap-6 -m-2"
                     >
-                        <ArrowLeft
-                            className="w-5 h-4"
-                        />
+                    <ArrowLeft
+                        className="w-5 h-4"
+                    />
                         Back to Explore
                     </Button>
                 </div>
