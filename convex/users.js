@@ -1,9 +1,10 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
-
 import { internal } from "./_generated/api";
 
-
+// =========================
+// STORE USER (UNCHANGED)
+// =========================
 export const store = mutation({
   args: {},
   handler: async (ctx) => {
@@ -12,25 +13,20 @@ export const store = mutation({
       throw new Error("Called storeUser without authentication present");
     }
 
-    // Check if we've already stored this identity before.
-    // Note: If you don't want to define an index right away, you can use
-    // ctx.db.query("users")
-    //  .filter(q => q.eq(q.field("tokenIdentifier"), identity.tokenIdentifier))
-    //  .unique();
     const user = await ctx.db
       .query("users")
       .withIndex("by_token", (q) =>
-        q.eq("tokenIdentifier", identity.tokenIdentifier),
+        q.eq("tokenIdentifier", identity.tokenIdentifier)
       )
       .unique();
+
     if (user !== null) {
-      // If we've seen this identity before but the name has changed, patch the value.
       if (user.name !== identity.name) {
         await ctx.db.patch(user._id, { name: identity.name });
       }
       return user._id;
     }
-    // If it's a new identity, create a new `User`.
+
     return await ctx.db.insert("users", {
       name: identity.name ?? "Anonymous",
       tokenIdentifier: identity.tokenIdentifier,
@@ -44,9 +40,14 @@ export const store = mutation({
   },
 });
 
+// =========================
+// GET CURRENT USER (FIXED)
+// =========================
 export const getCurrentuser = query({
   handler: async (ctx) => {
     const identity = await ctx.auth.getUserIdentity();
+
+    // ✅ If not logged in → return null (no crash)
     if (!identity) {
       return null;
     }
@@ -58,26 +59,31 @@ export const getCurrentuser = query({
       )
       .unique();
 
-    if (!user) {
-      throw new Error("User not found");
-    }
-
-    return user;
+    // ✅ IMPORTANT FIX: do NOT throw
+    // during login/logout this may be temporarily null
+    return user ?? null;
   },
-})
+});
 
+// =========================
+// COMPLETE ONBOARDING (FIXED)
+// =========================
 export const completeOnboarding = mutation({
   args: {
     location: v.object({
       city: v.string(),
       state: v.optional(v.string()),
-      country: v.string()
+      country: v.string(),
     }),
-    interests: v.array(v.string()), //min 3 categories
+    interests: v.array(v.string()),
   },
   handler: async (ctx, args) => {
+    const user = await ctx.runQuery(internal.users.getCurrentuser);
 
-    const user = await ctx.runQuery(internal.users.getCurrentuser); 
+    // ✅ FIX: prevent crash when user is null
+    if (!user) {
+      throw new Error("User not authenticated");
+    }
 
     await ctx.db.patch(user._id, {
       location: args.location,
@@ -88,5 +94,4 @@ export const completeOnboarding = mutation({
 
     return user._id;
   },
-
 });
